@@ -1,12 +1,6 @@
-from sqlalchemy.orm import configure_mappers
+from app.models.base import Base
 from app.models.book import Book
 from app.models.chapter import Chapter
+from app.models.paragraph import Paragraph
 
-
-
-configure_mappers()
-print("ORM relationships OK")
-
-
-print(Book.chapters.property.uselist)
-print(Chapter.book.property.uselist)
+print(list(Base.metadata.tables.keys()))
