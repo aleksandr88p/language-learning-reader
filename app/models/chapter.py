@@ -16,4 +16,4 @@ class Chapter(Base):
     title: Mapped[Optional[str]] = mapped_column(String(255))
     position: Mapped[int] = mapped_column(Integer, nullable=False)
     book: Mapped['Book'] = relationship(back_populates="chapters")
-    paragraphs: Mapped[list['Paragraph']] = relationship(back_populates='chapter')
+    paragraphs: Mapped[list['Paragraph']] = relationship(back_populates='chapter', order_by='Paragraph.position')

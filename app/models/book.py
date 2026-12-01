@@ -14,5 +14,5 @@ class Book(Base):
     title: Mapped[str] = mapped_column(String(255))
     author: Mapped[Optional[str]] = mapped_column(String(255))
     language: Mapped[str] = mapped_column(String(10))
-    chapters: Mapped[list['Chapter']] = relationship(back_populates="book")
+    chapters: Mapped[list['Chapter']] = relationship(back_populates="book", order_by='Chapter.position')
     
