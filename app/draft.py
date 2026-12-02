@@ -3,100 +3,93 @@ from app.models.book import Book
 from app.models.chapter import Chapter
 from app.models.paragraph import Paragraph
 
-test_book = {
-    "title": "The Lost Island",
-    "author": "John Smith",
-    "language": "en"
+
+
+test_book_data = {
+    "title": "The Secret Garden",
+    "author": "Test Author",
+    "language": "en",
+    "chapters": [
+        {
+            "title": "The Beginning",
+            "position": 1,
+            "paragraphs": [
+                {"position": 1, "text": "Mary opened the old door."},
+                {"position": 2, "text": "The garden was silent."}
+            ]
+        },
+        {
+            "title": "A New Friend",
+            "position": 2,
+            "paragraphs": [
+                {"position": 1, "text": "A small bird sat on the wall."},
+                {"position": 2, "text": "Mary smiled at the bird."}
+            ]
+        }
+    ]
 }
 
-test_chapter_1 = {
-    "title": "the arrival",
-    'position': 1
-}
 
-test_chapter_2 ={
-    "title": "the forest",
-    'position': 2
-}
-
-
-
-def create_test_book():
+def create_sample_book(test_book):
     with SessionLocal() as session:
-        book = Book(**test_book)
+
+        book_title = test_book['title']
+        book_author = test_book['author']
+        book_language = test_book['language'] 
+        book_chapters = test_book['chapters']
+        book = Book(title=book_title, author=book_author, language=book_language)
+        session.add(book)
+        session.flush()
+        book_id = book.id
+        print(book_title, book_author, book_language)
+        for book_chapter in book_chapters:
+            chapter_title = book_chapter['title']
+            chapter_position = book_chapter['position']
+            chapter_paragraphs = book_chapter['paragraphs']
+            chapter = Chapter(book_id=book_id, title=chapter_title, position=chapter_position)
+            session.add(chapter)
+            session.flush()
+            chapter_id = chapter.id
+            
+            for chapter_paragraph in chapter_paragraphs:
+                paragraph_position = chapter_paragraph['position']
+                paragraph_text = chapter_paragraph['text']
+                paragraph = Paragraph(chapter_id=chapter_id, position=paragraph_position, text=paragraph_text)
+                session.add(paragraph)
+
+        session.commit()
+        return book_id
+            
+
+def create_sample_book_relationshps(test_book):
+    with SessionLocal() as session:
+        book = Book(
+            title=test_book["title"],
+            author=test_book["author"],
+            language=test_book["language"]
+        )
+
+        for chapter_data in test_book["chapters"]:
+            chapter = Chapter(
+                title=chapter_data["title"],
+                position=chapter_data["position"]
+            )
+
+            book.chapters.append(chapter)
+
+            for paragraph_data in chapter_data["paragraphs"]:
+                paragraph = Paragraph(
+                    text=paragraph_data["text"],
+                    position=paragraph_data["position"]
+                )
+
+                chapter.paragraphs.append(paragraph)
+
         session.add(book)
         session.commit()
+
         return book.id
 
 
-def read_test_book(book_id):
-    with SessionLocal() as session:
-        book = session.get(Book, book_id)
-        return book
-
-
-def create_test_chapter(book_id, chapter_data):
-    with SessionLocal() as session:
-        chapter = Chapter(**chapter_data)
-        chapter.book_id = book_id
-        session.add(chapter)
-        session.commit()
-        return chapter.id
-
-# book = read_test_book(book_id=first_book_id)
-
-# create_test_chapter(2, test_chapter_1)
-# create_test_chapter(2, test_chapter_2)
-
-
-
-# создание главы через модель
-def create_chapter_new(book_id, title, position):
-    with SessionLocal() as session:
-        book = session.get(Book, book_id)
-        if book is None: # если запись не найдена вернется None
-            print("нет такого айди")
-            return "нет такого айди"
-
-        chapter = Chapter(title=title, position=position)
-        book.chapters.append(chapter)
-        session.commit()
-
-
-def create_paragraph_test(chapter_id, text, position):
-    with SessionLocal() as session:
-        chapter = session.get(Chapter, chapter_id)
-        if chapter is None:
-            print('нет такой главы')
-            return 'нет такой главы'
-        paragraph = Paragraph(text=text, position=position)
-        chapter.paragraphs.append(paragraph)
-        session.commit()
-
-def read_book(book_id):
-    with SessionLocal() as session:
-        book = session.get(Book, book_id)
-        if book is None:
-            return 'нет такой книги'
-        print(book.title)
-        for chapter in book.chapters:
-            print(chapter.title, chapter.position)
-
-
-def read_chapter(chapter_id):
-    with SessionLocal() as session:
-        chapter = session.get(Chapter, chapter_id)
-        if chapter is None:
-            return 'нет такой главы'
-        print(chapter.title)
-        for paragraph in chapter.paragraphs:
-            print(paragraph.text, paragraph.position)
-
-
-
-test_text = "  Hello, world!\nIt's a beautiful day. — Привет!  "
-read_chapter(3)
-
-with SessionLocal() as session:
-    paragraph = session.get(Paragraph, 4)
-    print(paragraph.text == test_text)
+book_id = create_sample_book_relationshps(test_book_data)
+print(book_id)
